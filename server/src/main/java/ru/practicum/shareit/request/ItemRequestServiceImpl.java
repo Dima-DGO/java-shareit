@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,8 @@ import ru.practicum.shareit.user.UserRepository;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ItemRequestServiceImpl implements ItemRequestService {
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "created");
+
     private final ItemRequestRepository requestRepository;
     private final ItemRepository itemRepository;
     private final UserRepository userRepository;
@@ -42,13 +45,13 @@ public class ItemRequestServiceImpl implements ItemRequestService {
     @Override
     public List<ItemRequestDto> getOwn(long userId) {
         getUser(userId);
-        return toDtoList(requestRepository.findByRequesterIdOrderByCreatedDesc(userId));
+        return toDtoList(requestRepository.findByRequesterId(userId, NEWEST_FIRST));
     }
 
     @Override
     public List<ItemRequestDto> getOthers(long userId) {
         getUser(userId);
-        return toDtoList(requestRepository.findByRequesterIdNotOrderByCreatedDesc(userId));
+        return toDtoList(requestRepository.findByRequesterIdNot(userId, NEWEST_FIRST));
     }
 
     @Override

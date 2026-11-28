@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.ItemRepository;
@@ -26,6 +27,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -85,7 +87,7 @@ class ItemRequestServiceImplTest {
     void getOwnReturnsRequestsWithAnswerItems() {
         ItemRequest request = request(10L);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(requestRepository.findByRequesterIdOrderByCreatedDesc(1L)).thenReturn(List.of(request));
+        when(requestRepository.findByRequesterId(eq(1L), any(Sort.class))).thenReturn(List.of(request));
         when(itemRepository.findByRequestIdIn(List.of(10L))).thenReturn(List.of(item(28L, "Дрель", request)));
 
         List<ItemRequestDto> result = requestService.getOwn(1L);
@@ -99,7 +101,7 @@ class ItemRequestServiceImplTest {
     @Test
     void getOwnReturnsEmptyListForUserWithoutRequests() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(requestRepository.findByRequesterIdOrderByCreatedDesc(1L)).thenReturn(List.of());
+        when(requestRepository.findByRequesterId(eq(1L), any(Sort.class))).thenReturn(List.of());
 
         assertThat(requestService.getOwn(1L), is(empty()));
         verifyNoInteractions(itemRepository);
@@ -109,13 +111,13 @@ class ItemRequestServiceImplTest {
     void getOthersReturnsAllOtherRequests() {
         ItemRequest request = request(10L);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(requestRepository.findByRequesterIdNotOrderByCreatedDesc(1L)).thenReturn(List.of(request));
+        when(requestRepository.findByRequesterIdNot(eq(1L), any(Sort.class))).thenReturn(List.of(request));
         when(itemRepository.findByRequestIdIn(List.of(10L))).thenReturn(List.of());
 
         List<ItemRequestDto> result = requestService.getOthers(1L);
 
         assertThat(result, hasSize(1));
-        verify(requestRepository).findByRequesterIdNotOrderByCreatedDesc(1L);
+        verify(requestRepository).findByRequesterIdNot(eq(1L), any(Sort.class));
     }
 
     @Test
